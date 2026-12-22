@@ -134,21 +134,19 @@ nav button{min-height:52px;padding:4px;font-size:12px;font-weight:700}
 <div class="eyebrow">YOUR LOCKIN ACCOUNT</div><h2 id="auth-title">Welcome back</h2><p id="auth-copy">Sign in to sync your tracker and connect with friends.</p>
 <div class="auth-switch" role="group" aria-label="Account action"><button id="signin-mode" type="button" aria-pressed="true">Sign in</button><button id="signup-mode" type="button" aria-pressed="false">Create account</button></div>
 <form id="login" class="stack">
-<label class="form-label">Email<input id="email" type="email" placeholder="you@example.com" autocomplete="email" required></label>
-<label class="form-label">Password<input id="pass" type="password" placeholder="At least 8 characters" autocomplete="current-password" minlength="8" required></label>
-<label id="username-field" class="form-label" hidden>Choose a username<input id="uname" placeholder="3–20 lowercase letters, numbers, or _" pattern="[a-z0-9_]{3,20}" maxlength="20" autocomplete="username"></label>
+<label class="form-label">Username<input id="username" placeholder="3–20 lowercase letters, numbers, or _" pattern="[a-z0-9_]{3,20}" minlength="3" maxlength="20" autocomplete="username" required></label>
+<label class="form-label">Password<input id="pass" type="password" placeholder="At least 8 characters" autocomplete="current-password" minlength="8" maxlength="256" required></label>
 <button id="auth-submit" type="submit">Sign in</button></form>
 <p id="auth-note" role="status" aria-live="polite"></p>
-<p class="sync-copy">Your account is handled securely by Supabase. Your tracker stays on this device and syncs to your account when you’re signed in.</p>
+<p id="signup-setup" class="sync-copy" hidden>Accounts use a unique username and password. No email address or verification is needed.</p>
+<p class="sync-copy">Your password is securely hashed by the Lockin server. Tracker data syncs to your account when you’re signed in.</p>
 </div>
 <div id="social" hidden><div id="account-profile" class="profile-card"></div><div class="tools"><button id="out" type="button">Sign out</button></div></div>
-<div id="account-unavailable" class="panel" hidden><div class="eyebrow">ACCOUNT</div><h2 class="section-title">Online accounts unavailable</h2><p>Supabase isn’t configured for this deployment. Your tracker still saves in this browser.</p></div>
 </section>
 <div class="tools"><button id="exp">Export backup</button><button id="imp">Import backup</button><input id="file" type="file" accept=".json" hidden></div>
 <p id="msg" role="status">Saves automatically in this browser.</p>
 <p>Stop anything that causes pain or irritation, and get it checked.</p>
 </main>
-<script src="config.js"></script>
 <script>
 const KEY="daily-tracker-v1",$=id=>document.getElementById(id);
 const GROUPS=["Morning","Night","Body","Care","Mine"];
@@ -238,36 +236,39 @@ $("imp").onclick=()=>$("file").click();
 $("file").onchange=async e=>{try{const s=JSON.parse(await e.target.files[0].text());if(!Array.isArray(s.fields)||!s.days)throw 0;S=s;S.start=S.start||day;save();render();$("msg").textContent="Backup imported."}catch(x){$("msg").textContent="That file is not a tracker backup."}};
 render();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-const{SUPABASE_URL="",SUPABASE_KEY=""}=window.CONFIG||{}; // set these in config.js
-const db=SUPABASE_URL&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let user=null,timer,ready=false;
 const say=t=>$("note").textContent=t;
+async function api(path,options){
+  options=options||{};
+  const headers={Accept:"application/json",...(options.headers||{})};
+  if(options.body!==undefined){headers["Content-Type"]="application/json";options.body=JSON.stringify(options.body)}
+  const response=await fetch(path,{...options,headers,credentials:"same-origin"});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||"Request failed ("+response.status+").");
+  return result
+}
 function mine(){const ks=lastDays(30).filter(k=>toDate(k)>=toDate(S.start)),a=ks.map(k=>score(k).p).filter(p=>p!==null),t=key(new Date());
   let streak=0;for(const k of[...ks].reverse()){const p=score(k).p;if(p===null)continue;if(p>=.8)streak++;else if(k!==t)break}
   const num=p=>p===null?null:Math.round(p*100),td=score(t);
   return{pct:a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*100):0,streak,stats:{date:t,today:td.n+" of "+td.of,week:lastDays(7).map(k=>k===t||toDate(k)>=toDate(S.start)?num(score(k).p):null),onPlan:a.filter(p=>p>=.8).length,days:a.length}}}
 async function account(){
-  const auth=$("auth"),social=$("social"),unavailable=$("account-unavailable");
-  unavailable.hidden=!!db;
-  auth.hidden=!db||!!user;
+  const auth=$("auth"),social=$("social");
+  auth.hidden=!!user;
   social.hidden=!user;
-  if(!db||!user)return;
+  if(!user)return;
   const accountId=user.id;
-  const{data,error}=await db.from("profiles").select("username,pct,streak").eq("id",accountId).maybeSingle();
+  let profile;
+  try{profile=(await api("/api/profile")).profile}
+  catch(error){$("account-profile").replaceChildren(el("div","Could not load your profile: "+error.message,"empty-state"));return}
   if(!user||user.id!==accountId)return;
   const panel=$("account-profile");
-  if(error){
-    panel.replaceChildren(el("div","Could not load your profile: "+error.message,"empty-state"));
-    return
-  }
-  const stats=mine(),name=data&&data.username?data.username:(user.email||"Your account").split("@")[0];
+  const stats=mine(),name=profile.username||user.username;
   const top=el("div",null,"profile-top"),avatar=el("div",name.slice(0,1).toUpperCase(),"avatar"),identity=el("div");
-  identity.append(el("div","YOUR PROFILE","eyebrow"),el("h2",name),el("small",user.email||""));
+  identity.append(el("div","YOUR PROFILE","eyebrow"),el("h2",name),el("small","Username account"));
   top.append(avatar,identity);
   const metrics=el("div",null,"profile-stats");
-  [[data?data.streak:stats.streak,"day streak"],[data?data.pct:stats.pct,"% on plan"],[stats.stats.days,"tracked days"]].forEach(([value,label])=>{
+  [[profile.streak||stats.streak,"day streak"],[profile.pct||stats.pct,"% on plan"],[stats.stats.days,"tracked days"]].forEach(([value,label])=>{
     const item=el("div"),strong=el("strong",String(value));item.append(strong,el("small",label));metrics.append(item)
   });
   const sync=el("p","Your tracker and daily check-ins sync to this account while you’re signed in. The latest save status appears at the bottom of the app.","sync-copy");
@@ -276,13 +277,12 @@ async function account(){
 async function push(){if(!user||!ready)return;
   const rev=S.rev,accountId=user.id;
   try{
-    const[a,b,p]=await Promise.all([
-      db.from("states").upsert({user_id:accountId,data:{...S,dirty:false}}),
-      db.from("profiles").update(mine()).eq("id",accountId),
-      db.from("plans").update({items:shareable()}).eq("user_id",accountId)
+    await Promise.all([
+      api("/api/state",{method:"PUT",body:{data:{...S,dirty:false}}}),
+      api("/api/profile",{method:"PUT",body:mine()}),
+      api("/api/plans?sync=1",{method:"PUT",body:{items:shareable()}})
     ]);
     if(user.id!==accountId)return;
-    if(a.error||b.error||p.error){console.error("Online save failed.",a.error||b.error||p.error);$("msg").textContent="Online save failed. Your entry is still on this device.";return}
     if(S.rev===rev){S.dirty=false;localSave();$("msg").textContent="Saved online."}
     else $("msg").textContent="Saving your latest changes…"
   }catch(error){
@@ -296,16 +296,23 @@ function card(name,pct,streak,s){const r=el("div",null,"row"),l=el("span",name);
   return r}
 async function friends(){
   const box=$("people");$("invite-box").hidden=!user;
-  if(!db){say("Online accounts are unavailable. Sam is a sample friend.");const m=mine();box.replaceChildren(card("You",m.pct,m.streak,m.stats),card("Sam (sample)",72,4,{date:key(new Date()),today:"6 of 9",week:[60,80,100,40,90,80,67],onPlan:12,days:20}));return}
-  if(!user){say("Sign in from Account to sync your tracker and connect with friends.");box.replaceChildren(card("Sam (sample)",72,4,{date:key(new Date()),today:"6 of 9",week:[60,80,100,40,90,80,67],onPlan:12,days:20}));return}
-  const[p,f]=await Promise.all([db.from("profiles").select("id,username,pct,streak,stats"),db.from("friendships").select("*")]);
-  if(p.error||f.error){say("Could not load friends.");return}
-  const peers=p.data.filter(x=>x.id!==user.id).sort((a,b)=>b.streak-a.streak);
-  box.replaceChildren(...peers.map(x=>card(x.username,x.pct,x.streak,x.stats)));
-  if(!peers.length)box.append(el("p","No friends yet. Add someone by username to see each other’s shared progress.","empty-state"));
-  f.data.filter(q=>!q.accepted).forEach(q=>{const got=q.to_id===user.id,r=el("div",null,"row");r.append(el("span",got?q.from_name:q.to_name));
-    if(got){const b=el("button","Accept");b.onclick=async()=>{const{error}=await db.rpc("accept_friend",{friend_id:q.from_id});say(error?error.message:"Friend request accepted.");friends()};r.append(b)}
-    else r.append(el("small","Request sent"));box.append(r)})}
+  if(!user){say("Create an account or sign in to add friends and sync your tracker.");box.replaceChildren(el("p","Sign in to find friends and share routines.","empty-state"));return}
+  try{
+    const data=await api("/api/friends"),peers=data.profiles.filter(x=>x.id!==user.id);
+    box.replaceChildren(...peers.map(x=>card(x.username,x.pct,x.streak,x.stats)));
+    if(!peers.length)box.append(el("p","No friends yet. Add someone by username to see each other’s shared progress.","empty-state"));
+    data.requests.filter(q=>!q.accepted).forEach(q=>{
+      const got=q.to_id===user.id,r=el("div",null,"row");r.append(el("span",got?q.from_name:q.to_name));
+      if(got){const b=el("button","Accept");b.onclick=async()=>{
+        b.disabled=true;
+        try{await api("/api/friends-accept",{method:"POST",body:{friend_id:q.from_id}});say("Friend request accepted.");await friends()}
+        catch(error){say(error.message);b.disabled=false}
+      };r.append(b)}
+      else r.append(el("small","Request sent"));
+      box.append(r)
+    })
+  }catch(error){say("Could not load friends: "+error.message);box.replaceChildren(el("p","Please try again when your connection is available.","empty-state"))}
+}
 async function start(u){
   const accountKey=KEY+":"+u.id;
   try{
@@ -316,48 +323,66 @@ async function start(u){
   storeKey=accountKey;user=u;
   if(S.owner===u.id&&S.dirty){ready=true;push();render();return}
   const before=S.rev;
-  const{data,error}=await db.from("states").select("data").eq("user_id",u.id).maybeSingle();
-  if(error){console.error("Could not load tracker data.",error);$("msg").textContent="Could not load your cloud data. Your browser copy is safe; reconnect and retry.";render();return}
-  if(data){if(S.rev===before)S=data.data;else S={...data.data,days:{...data.data.days,...S.days},dirty:true,rev:S.rev}}S.owner=u.id;localSave();ready=true;if(!data||S.dirty)push();render()}
-window.addEventListener("online",()=>{if(user)ready?push():start(user)});
-if(db){
-  db.auth.getSession().then(({data})=>data.session&&start(data.session.user));
-  let authMode="signin";
-  function setAuthMode(mode){
-    authMode=mode;
-    const signup=mode==="signup";
-    $("signin-mode").setAttribute("aria-pressed",String(!signup));
-    $("signup-mode").setAttribute("aria-pressed",String(signup));
-    $("username-field").hidden=!signup;
-    $("uname").required=signup;
-    $("pass").autocomplete=signup?"new-password":"current-password";
-    $("pass").minLength=signup?8:1;
-    $("auth-title").textContent=signup?"Create your account":"Welcome back";
-    $("auth-copy").textContent=signup?"Create a Lockin account to keep your tracker in sync across devices.":"Sign in to sync your tracker and connect with friends.";
-    $("auth-submit").textContent=signup?"Create account":"Sign in";
-    $("auth-note").textContent=""
+  try{
+    const{data}=await api("/api/state");
+    if(data){if(S.rev===before)S=data;else S={...data,days:{...data.days,...S.days},dirty:true,rev:S.rev}}
+    S.owner=u.id;localSave();ready=true;if(!data||S.dirty)push();render()
+  }catch(error){
+    console.error("Could not load tracker data.",error);
+    $("msg").textContent="Could not load cloud data. Your browser copy is safe; retry when connected.";
+    ready=false;render()
   }
-  $("signin-mode").onclick=()=>setAuthMode("signin");
-  $("signup-mode").onclick=()=>setAuthMode("signup");
-  setAuthMode("signin");
-  $("login").onsubmit=async e=>{
-    e.preventDefault();
-    const email=$("email").value.trim(),password=$("pass").value,signup=authMode==="signup",username=$("uname").value.trim().toLowerCase();
-    if(signup&&!/^[a-z0-9_]{3,20}$/.test(username)){$("auth-note").textContent="Choose a username with 3–20 lowercase letters, numbers, or underscores.";return}
-    const submit=$("auth-submit");submit.disabled=true;$("auth-note").textContent=signup?"Creating your account…":"Signing in…";
-    try{
-      const r=signup
-        ?await db.auth.signUp({email,password,options:{data:{username}}})
-        :await db.auth.signInWithPassword({email,password});
-      if(r.error)$("auth-note").textContent=r.error.message;
-      else if(r.data.session){$("auth-note").textContent="";await start(r.data.user)}
-      else $("auth-note").textContent="Account created. Check your email to confirm, then come back and sign in."
-    }catch(error){console.error("Authentication request failed.",error);$("auth-note").textContent="Could not connect. Check your internet connection and try again."}
-    finally{submit.disabled=false}
-  };
-  $("invite").onsubmit=async e=>{e.preventDefault();const{error}=await db.rpc("add_friend",{name:$("friend").value.trim().toLowerCase()});say(error?error.message:"Request sent.");friends()};
-  $("out").onclick=async()=>{clearTimeout(timer);await push();const{error}=await db.auth.signOut();if(error){$("auth-note").textContent="Could not sign out: "+error.message;return}user=null;ready=false;render()};
 }
+window.addEventListener("online",()=>{if(user)ready?push():start(user)});
+let authMode="signin";
+function setAuthMode(mode){
+  authMode=mode;
+  const signup=mode==="signup";
+  $("signin-mode").setAttribute("aria-pressed",String(!signup));
+  $("signup-mode").setAttribute("aria-pressed",String(signup));
+  $("pass").autocomplete=signup?"new-password":"current-password";
+  $("auth-title").textContent=signup?"Create your account":"Welcome back";
+  $("auth-copy").textContent=signup?"Choose a username and password. No email address or verification is needed.":"Sign in with your username and password to sync your tracker.";
+  $("auth-submit").textContent=signup?"Create account":"Sign in";
+  $("signup-setup").hidden=!signup;
+  $("auth-note").textContent=""
+}
+$("signin-mode").onclick=()=>setAuthMode("signin");
+$("signup-mode").onclick=()=>setAuthMode("signup");
+setAuthMode("signin");
+$("login").onsubmit=async e=>{
+  e.preventDefault();
+  const username=$("username").value.trim().toLowerCase(),password=$("pass").value,signup=authMode==="signup";
+  if(!/^[a-z0-9_]{3,20}$/.test(username)){$("auth-note").textContent="Choose a username with 3–20 lowercase letters, numbers, or underscores.";return}
+  const submit=$("auth-submit");submit.disabled=true;$("auth-note").textContent=signup?"Creating your account…":"Signing in…";
+  try{
+    const result=await api(signup?"/api/register":"/api/login",{method:"POST",body:{username,password}});
+    $("auth-note").textContent=signup?"Account created. You’re signed in.":"";
+    await start(result.user)
+  }catch(error){$("auth-note").textContent=error.message}
+  finally{submit.disabled=false}
+};
+$("invite").onsubmit=async e=>{
+  e.preventDefault();
+  const button=e.submitter;button.disabled=true;
+  try{await api("/api/friends",{method:"POST",body:{username:$("friend").value.trim().toLowerCase()}});say("Friend request sent.");$("friend").value="";await friends()}
+  catch(error){say(error.message)}
+  finally{button.disabled=false}
+};
+$("out").onclick=async()=>{
+  clearTimeout(timer);
+  await push();
+  const button=$("out");button.disabled=true;
+  try{
+    await api("/api/logout",{method:"POST"});
+    user=null;ready=false;storeKey=KEY;render()
+  }catch(error){$("auth-note").textContent="Could not sign out: "+error.message}
+  finally{button.disabled=false}
+};
+api("/api/session").then(({user:sessionUser})=>{if(sessionUser)start(sessionUser)}).catch(error=>{
+  console.error("Could not restore the account session.",error);
+  $("msg").textContent="Could not connect to your account server."
+});
 const tick=$("list");tick.addEventListener("click",()=>{if(score(day).p===1){$("bar").classList.remove("pop");void $("bar").offsetWidth;$("bar").classList.add("pop")}});
 </script>
 <script>
@@ -372,34 +397,32 @@ function planRow(name,items){const d=el("details",null,"item");d.append(el("summ
   const b=el("button","Add to my plan");b.onclick=()=>copyPlan(items);d.append(b);return d}
 const showPeople=friends;
 friends=async function(){await showPeople();const box=$("plans");
-  if(!db){box.replaceChildren(el("h2","Shared plans"),planRow("Sam (sample)",[{g:"Morning",n:"Drink water",t:"yn"},{g:"Night",n:"Read before bed",t:"yn"}]));return}
-  if(!user){box.replaceChildren();return}
-  const[r,p]=await Promise.all([db.from("plans").select("*"),db.from("profiles").select("id,username")]);
-  if(r.error||p.error){say("Could not load shared plans.");return}
-  const own=r.data.some(x=>x.user_id===user.id),share=el("button",own?"Update shared plan":"Share my routine"),tools=el("div",null,"tools"),shareCard=el("div",null,"share-card");
+  if(!user){box.replaceChildren(el("h2","Shared plans"),el("p","Sign in to share routines with friends.","empty-state"));return}
+  let plans;
+  try{plans=(await api("/api/plans")).plans}
+  catch(error){say("Could not load shared plans: "+error.message);box.replaceChildren(el("p","Please try again when your connection is available.","empty-state"));return}
+  const own=plans.some(x=>x.user_id===user.id),share=el("button",own?"Update shared plan":"Share my routine"),tools=el("div",null,"tools"),shareCard=el("div",null,"share-card");
   shareCard.append(el("div","SHARE WITH FRIENDS","eyebrow"),el("h2",own?"Your routine is shared":"Share your routine"),el("p","Friends can see the routine items you choose to share and today’s check-ins. Private or sensitive items are excluded."));
   share.onclick=async()=>{
     share.disabled=true;
     try{
-      const{error}=await db.from("plans").upsert({user_id:user.id,items:shareable()});
-      if(error){console.error("Could not share the plan.",error);say("Could not share your plan: "+error.message)}
-      else say(own?"Your shared routine is updated.":"Your routine is now shared.")
+      await api("/api/plans",{method:"PUT",body:{items:shareable()}});
+      say(own?"Your shared routine is updated.":"Your routine is now shared.");
       await friends()
-    }catch(error){console.error("Could not reach the database while sharing the plan.",error);say("Could not reach the database. Try sharing again.")}
+    }catch(error){say("Could not share your plan: "+error.message)}
     finally{share.disabled=false}
   };
   tools.append(share);
   if(own){const stop=el("button","Stop sharing");stop.onclick=async()=>{
     if(!window.confirm("Stop sharing your routine with friends?"))return;
     stop.disabled=true;
-    try{const{error}=await db.from("plans").delete().eq("user_id",user.id);if(error){console.error("Could not stop sharing the plan.",error);say("Could not stop sharing: "+error.message)}else say("Sharing stopped.");await friends()}
-    catch(error){console.error("Could not reach the database while stopping plan sharing.",error);say("Could not reach the database. Try again.")}
+    try{await api("/api/plans",{method:"DELETE"});say("Sharing stopped.");await friends()}
+    catch(error){say("Could not stop sharing: "+error.message)}
     finally{stop.disabled=false}
   };tools.append(stop)}
   shareCard.append(tools);
-  const otherPlans=r.data.filter(x=>x.user_id!==user.id);
-  box.replaceChildren(el("h2","Shared plans"),shareCard,...(otherPlans.length?otherPlans.map(x=>planRow((p.data.find(q=>q.id===x.user_id)||{}).username||"Friend",x.items.filter(f=>!unsafe(f)))):[el("p","Your friends’ shared routines will show up here.","empty-state")]))};
-if(view==="friends")friends();
+  const otherPlans=plans.filter(x=>x.user_id!==user.id);
+  box.replaceChildren(el("h2","Shared plans"),shareCard,...(otherPlans.length?otherPlans.map(x=>planRow(x.username||"Friend",x.items.filter(f=>!unsafe(f)))):[el("p","Your friends’ shared routines will show up here.","empty-state")]))};
 </script>
 <script>
 const showToday=today;

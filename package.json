@@ -3,5 +3,11 @@
   "private": true,
   "scripts": {
     "build": "node build.mjs"
-  }
+  },
+  "dependencies": {
+    "@vercel/functions": "^4.0.7",
+    "bcryptjs": "^3.0.3",
+    "pg": "^8.23.1"
+  },
+  "type": "module"
 }

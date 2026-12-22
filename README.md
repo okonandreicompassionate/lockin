@@ -1,38 +1,31 @@
 # Lockin PWA
 
-## Supabase setup
+## Database and custom accounts
 
-1. Create a Supabase project.
-2. In its SQL Editor, run [`supabase/schema.sql`](./supabase/schema.sql).
-3. In Authentication settings, configure the site URL and allowed redirect URLs for your Vercel domain.
-4. Copy the project URL and **publishable** key (or legacy `anon` key). Never use a `service_role` or secret key in this browser app.
+Lockin uses its own username-and-password authentication on Vercel Functions. Passwords are hashed on the server, sessions use random `HttpOnly` cookies, and user data is accessed only through authenticated API routes. Supabase is used only as the PostgreSQL database; the app does not use Supabase Auth or expose database credentials in the browser.
 
-The schema creates the account profiles, private user data, friend requests, and shared plans with row-level security enabled.
+1. In Supabase SQL Editor, run [`supabase/schema.sql`](./supabase/schema.sql) if the app tables do not exist yet.
+2. Run [`supabase/custom-auth-migration.sql`](./supabase/custom-auth-migration.sql). It creates the custom account/session tables, updates the app table references, disables the old Supabase Auth profile trigger, and copies existing UUIDs and bcrypt password hashes where available. Existing bcrypt accounts can sign in with their existing username and password; their password hash is upgraded to scrypt after successful sign-in. Existing accounts without a supported password hash need manual account recovery.
+3. In Vercel **Project → Settings → Environment Variables**, set `DATABASE_URL` for Preview and Production to the Supabase PostgreSQL connection string. Keep it server-only as a Secret; never add a `NEXT_PUBLIC_` prefix. Use the Supabase connection pooler URL for Vercel Functions.
+4. Redeploy. The static build does not need database credentials; Vercel Functions need `DATABASE_URL` at runtime.
 
-The app's **Account** tab provides its own sign-in and account-creation screens, backed by Supabase Auth. After signing in, tracker data syncs to the user's private `states` row; profile stats are stored in `profiles`, and shared routines in `plans`. Without an account, data stays in the current browser. Local account data is kept separately for each signed-in user on a shared device.
+There is no email address, email verification, or self-service password reset. Users sign in with their unique username and password. Lost passwords require an administrator to reset the account securely.
 
 ## Deploy to Vercel
 
-1. Add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` as Vercel environment variables for Preview and Production.
-2. Import the app into Vercel. Set its Root Directory to this app's folder if it is in a monorepo.
-3. Vercel runs `npm run build` and serves the generated `dist` folder. No framework preset or install-time dependencies are needed.
-4. Deploy a Preview first, test sign-up, data sync, friend requests, and shared plans, then promote/merge to Production.
+1. Import the app into Vercel. Set its Root Directory to this app's folder if it is in a monorepo.
+2. Vercel runs `npm run build`, serves the generated `dist` folder, and deploys the Node.js functions in `api/`.
+3. Add `DATABASE_URL` as a server-side Secret in Preview and Production, then deploy a Preview and test registration, sign-in, save/sync, friends, and sharing before promoting to Production.
 
 You can also deploy from this folder using the Vercel CLI: `npx vercel`, then `npx vercel --prod` after testing the Preview.
 
-In this checkout, Git currently treats the parent `Downloads` directory as the repository root, and this app is not committed there. Don't connect that repository to Vercel expecting this app to deploy; first put the app in its intended Git repository, or use the Vercel CLI from this app folder.
+## Local development
 
-The build requires the two Supabase environment variables and rejects non-HTTPS URLs and keys that are not publishable/legacy `anon` keys. The generated `dist/config.js` contains the public key by design; row-level security, not key secrecy, protects user data.
-
-## Local build
-
-In PowerShell, set the two environment variables for the current terminal session, then run `npm run build`:
+Set `DATABASE_URL` in the current PowerShell session, then run `npx vercel dev` so the static app and API functions run together:
 
 ```powershell
-$env:SUPABASE_URL = "https://your-project.supabase.co"
-$env:SUPABASE_PUBLISHABLE_KEY = "sb_publishable_..."
-npm run build
+$env:DATABASE_URL = "postgresql://..."
+npx vercel dev
 ```
 
-The generated site is in `dist`.
-"# lockin" 
+Keep the connection string private. The Vercel Functions never send it to the browser.
