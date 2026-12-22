@@ -1,0 +1,7 @@
+{
+  "name": "lockin-pwa",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}
