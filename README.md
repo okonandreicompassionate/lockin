@@ -9,6 +9,8 @@
 
 The schema creates the account profiles, private user data, friend requests, and shared plans with row-level security enabled.
 
+The app's **Account** tab provides its own sign-in and account-creation screens, backed by Supabase Auth. After signing in, tracker data syncs to the user's private `states` row; profile stats are stored in `profiles`, and shared routines in `plans`. Without an account, data stays in the current browser. Local account data is kept separately for each signed-in user on a shared device.
+
 ## Deploy to Vercel
 
 1. Add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` as Vercel environment variables for Preview and Production.

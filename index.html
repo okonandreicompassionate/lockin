@@ -54,6 +54,39 @@ nav .on{background:rgba(143,227,192,.16);color:var(--yes)}
 .stack{display:grid;gap:8px;margin:10px 0}
 .pct{font-size:28px;font-weight:800;color:var(--yes)}
 .spark{display:flex;align-items:flex-end;gap:5px;height:44px;width:100%}.spark i{flex:1;background:var(--yes);border-radius:4px}
+.auth-card,.profile-card,.panel{padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,rgba(143,227,192,.09),var(--glass) 55%)}
+.plan-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
+.plan-summary div{padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.12)}
+.plan-summary strong{display:block;color:var(--yes);font-size:20px}
+.plan-summary small{font-size:11px}
+.plan-intro h2{margin:4px 0}
+.plan-intro{margin:10px 0 18px}
+.item-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 4px}
+.item-heading h2{margin:0}
+.item-heading small{white-space:nowrap}
+.item .remove{justify-self:end;padding:4px 10px;min-height:34px}
+.share-card{padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--glass);margin-top:20px}
+.share-card h2{margin:0 0 4px}
+.share-card .tools{border:0;padding:0;margin-top:12px}
+.share-card .tools button{flex:1}
+.auth-card h2,.profile-card h2{margin:4px 0 8px;font-size:22px}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--yes)}
+.auth-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;margin:18px 0 12px;border:1px solid var(--line);border-radius:14px}
+.auth-switch button{border:0;background:none;color:var(--dim)}
+.auth-switch button[aria-pressed="true"]{background:rgba(143,227,192,.16);color:var(--yes)}
+.auth-card input{width:100%}
+.auth-card form button{background:var(--yes);color:var(--bg);font-weight:800;border:0}
+.form-label{display:grid;gap:5px;color:var(--dim);font-size:13px}
+.profile-top{display:flex;align-items:center;gap:14px}
+.avatar{width:54px;height:54px;display:grid;place-items:center;flex:none;border-radius:18px;background:rgba(143,227,192,.16);color:var(--yes);font-size:22px;font-weight:800}
+.profile-top h2{overflow-wrap:anywhere}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.profile-stats div{padding:12px 10px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.12)}
+.profile-stats strong{display:block;font-size:20px;color:var(--yes)}
+.profile-stats small{font-size:11px}
+.sync-copy{padding:12px;border-radius:14px;background:rgba(255,255,255,.035);margin-top:14px}
+.section-title{margin:24px 0 8px}
+.empty-state{padding:16px;border:1px dashed var(--line);border-radius:14px}
 .pop{animation:pop .5s}@keyframes pop{50%{transform:scale(1.03)}}
 </style>
 <link rel="manifest" href="manifest.json">
@@ -65,12 +98,13 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media (max-width:700px){
 main{padding:16px 14px calc(110px + env(safe-area-inset-bottom,0px))}
 nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:20;margin:0;border-radius:22px 22px 0 0;border-width:1px 0 0;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(12,18,32,.94)}
-nav button{min-height:52px;padding:4px;font-size:13px;font-weight:700}
+nav button{min-height:52px;padding:4px;font-size:12px;font-weight:700}
 .row>span{flex:1 0 100%;font-size:16px;font-weight:600}
 .row .ctl{width:100%}.row .ctl>*{flex:1;min-height:48px}
 .row>.pct{margin-left:auto}
 #add button,.stack button,.tools button{min-height:50px}
 .tools button{flex:1}
+.profile-stats{gap:6px}.profile-stats div{padding:10px 7px}.profile-stats strong{font-size:18px}
 }
 </style>
 <link rel="icon" type="image/png" href="favicon.png">
@@ -78,22 +112,38 @@ nav button{min-height:52px;padding:4px;font-size:13px;font-weight:700}
 </head>
 <body>
 <main>
-<h1 class="brand"><img src="icon-192.png" alt="">Lockin</h1>
-<nav><button data-v="today">Today</button><button data-v="plan">My plan</button><button data-v="prog">Progress</button><button data-v="friends">Friends</button></nav>
-<section id="today"><p id="date"></p><div id="week"></div><div id="bar"><i id="fill"></i></div><p id="count"></p><div id="list"></div></section>
-<section id="plan"><div id="items"></div>
-<h2>Add to your plan</h2>
+<header class="app-header"><h1 class="brand"><img src="icon-192.png" alt="">Lockin</h1><p>Build better routines, one day at a time.</p></header>
+<nav><button data-v="today">Today</button><button data-v="plan">My plan</button><button data-v="prog">Progress</button><button data-v="friends">Friends</button><button data-v="account">Account</button></nav>
+<section id="today"><div class="page-intro"><div class="eyebrow">DAILY RESET</div><h2>Today</h2><p id="date"></p></div><div id="week"></div><div id="bar"><i id="fill"></i></div><p id="count"></p><div id="list"></div></section>
+<section id="plan">
+<div class="plan-intro"><div class="eyebrow">YOUR ROUTINE</div><h2>Your weekly plan</h2><p>Set what you want to track and which days it belongs to. Changes save automatically.</p><div id="plan-summary" class="plan-summary"></div></div>
+<div id="items"></div>
+<div class="panel"><div class="eyebrow">MAKE IT YOURS</div><h2>Add a routine item</h2><p>Add a habit, reminder, or note to your weekly plan.</p>
 <form id="add"><input id="name" placeholder="Field name" required maxlength="60" aria-label="Field name">
 <select id="group" aria-label="Section"></select>
 <select id="type" aria-label="Answer type"><option value="yn">Yes or no</option><option value="rate">Rating, 1 to 5</option><option value="text">Short note</option><option value="pick">My own options</option></select>
 <input id="opts" placeholder="Options, separated by commas" hidden aria-label="Options">
-<button>Add field</button></form></section>
+<button>Add to my plan</button></form></div></section>
 <section id="prog"></section>
-<section id="friends"><div id="auth" hidden><p>Sign in to save online and add friends.</p><form id="login" class="stack">
-<input id="email" type="email" placeholder="Email" required aria-label="Email"><input id="pass" type="password" placeholder="Password, 8+ characters" minlength="8" required aria-label="Password">
-<input id="uname" placeholder="Username (new accounts)" pattern="[a-z0-9_]{3,20}" aria-label="Username"><button name="in">Sign in</button><button name="up">Create account</button></form></div>
-<div id="social" hidden><form id="invite" class="stack"><input id="friend" placeholder="Friend’s username" required aria-label="Friend’s username"><button>Send request</button></form><button id="out">Sign out</button></div>
-<p id="note" role="status"></p><div id="people"></div><div id="plans"></div></section>
+<section id="friends">
+<div class="page-intro"><div class="eyebrow">YOUR CIRCLE</div><h2>Friends</h2><p>Keep each other motivated with shared progress and routines.</p></div>
+<div id="invite-box" class="panel" hidden><h2 class="section-title">Add a friend</h2><p>Send a request with their Lockin username.</p><form id="invite" class="stack"><label class="form-label">Username<input id="friend" placeholder="friend_username" required aria-label="Friend’s username"></label><button>Send request</button></form></div>
+<p id="note" role="status"></p><h2 class="section-title">Your people</h2><div id="people"></div><div id="plans"></div></section>
+<section id="account" hidden>
+<div id="auth" class="auth-card" hidden>
+<div class="eyebrow">YOUR LOCKIN ACCOUNT</div><h2 id="auth-title">Welcome back</h2><p id="auth-copy">Sign in to sync your tracker and connect with friends.</p>
+<div class="auth-switch" role="group" aria-label="Account action"><button id="signin-mode" type="button" aria-pressed="true">Sign in</button><button id="signup-mode" type="button" aria-pressed="false">Create account</button></div>
+<form id="login" class="stack">
+<label class="form-label">Email<input id="email" type="email" placeholder="you@example.com" autocomplete="email" required></label>
+<label class="form-label">Password<input id="pass" type="password" placeholder="At least 8 characters" autocomplete="current-password" minlength="8" required></label>
+<label id="username-field" class="form-label" hidden>Choose a username<input id="uname" placeholder="3–20 lowercase letters, numbers, or _" pattern="[a-z0-9_]{3,20}" maxlength="20" autocomplete="username"></label>
+<button id="auth-submit" type="submit">Sign in</button></form>
+<p id="auth-note" role="status" aria-live="polite"></p>
+<p class="sync-copy">Your account is handled securely by Supabase. Your tracker stays on this device and syncs to your account when you’re signed in.</p>
+</div>
+<div id="social" hidden><div id="account-profile" class="profile-card"></div><div class="tools"><button id="out" type="button">Sign out</button></div></div>
+<div id="account-unavailable" class="panel" hidden><div class="eyebrow">ACCOUNT</div><h2 class="section-title">Online accounts unavailable</h2><p>Supabase isn’t configured for this deployment. Your tracker still saves in this browser.</p></div>
+</section>
 <div class="tools"><button id="exp">Export backup</button><button id="imp">Import backup</button><input id="file" type="file" accept=".json" hidden></div>
 <p id="msg" role="status">Saves automatically in this browser.</p>
 <p>Stop anything that causes pain or irritation, and get it checked.</p>
@@ -103,7 +153,8 @@ nav button{min-height:52px;padding:4px;font-size:13px;font-weight:700}
 const KEY="daily-tracker-v1",$=id=>document.getElementById(id);
 const GROUPS=["Morning","Night","Body","Care","Mine"];
 const seed=(g,a)=>a.map((n,i)=>({id:g+i,g,n,t:"yn"}));
-let S={fields:[...seed("Morning",["Washed face (Dove or water)","Moisturiser","Sunscreen"]),...seed("Night",["Washed face","Current night treatment","Moisturiser, Vaseline on dry spots"]),...seed("Body",["Push-ups, pull-ups, sit-ups (or rest day)","Gentle chin tucks for posture","Slept well","Ate regular meals"]),...seed("Care",["Hair and brows tidy","Clean, well-fitting clothes"]),{id:"irr",g:"Care",n:"Skin irritation",t:"pick",o:["None","Mild","Bad"]}],days:{}};
+const initialState=()=>({fields:[...seed("Morning",["Washed face (Dove or water)","Moisturiser","Sunscreen"]),...seed("Night",["Washed face","Current night treatment","Moisturiser, Vaseline on dry spots"]),...seed("Body",["Push-ups, pull-ups, sit-ups (or rest day)","Gentle chin tucks for posture","Slept well","Ate regular meals"]),...seed("Care",["Hair and brows tidy","Clean, well-fitting clothes"]),{id:"irr",g:"Care",n:"Skin irritation",t:"pick",o:["None","Mild","Bad"]}],days:{}});
+let S=initialState(),storeKey=KEY;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.fields&&s.days)S=s}catch(e){}
 const key=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
 let day=key(new Date()),view="today";
@@ -111,13 +162,20 @@ const toDate=k=>{const[y,m,d]=k.split("-");return new Date(y,m-1,d)};
 S.start=S.start||Object.keys(S.days).sort((a,b)=>toDate(a)-toDate(b))[0]||day;
 const due=(f,k)=>(!f.days||f.days.includes(toDate(k).getDay()))&&(!f.from||toDate(k)>=toDate(f.from));
 function score(k){const a=S.fields.filter(f=>f.t==="yn"&&due(f,k)),v=S.days[k]||{},n=a.filter(f=>v[f.id]==="yes").length;return{n,of:a.length,p:a.length?n/a.length:null}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$("msg").textContent="Could not save here. Export a backup."}}
+function save(){try{localStorage.setItem(storeKey,JSON.stringify(S))}catch(e){$("msg").textContent="Could not save here. Export a backup."}}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 function set(id,v){(S.days[day]=S.days[day]||{})[id]=v;save()}
+function refreshPlanSummary(){
+  const todayCount=S.fields.filter(f=>due(f,day)).length,summary=$("plan-summary");
+  summary.replaceChildren();
+  [[S.fields.length,"routine items"],[todayCount,day===key(new Date())?"scheduled today":"scheduled on selected day"]].forEach(([value,label])=>{
+    const item=el("div"),strong=el("strong",String(value));item.append(strong,el("small",label));summary.append(item)
+  })
+}
 function render(){
-  ["today","plan","prog","friends"].forEach(v=>$(v).hidden=v!==view);
+  ["today","plan","prog","friends","account"].forEach(v=>$(v).hidden=v!==view);
   document.querySelectorAll("nav button").forEach(x=>x.className=x.dataset.v===view?"on":"");
-  view==="today"?today():view==="plan"?plan():view==="prog"?progress():friends()}
+  view==="today"?today():view==="plan"?plan():view==="prog"?progress():view==="friends"?friends():account()}
 function lastDays(n){return[...Array(n).keys()].reverse().map(i=>{const t=new Date();t.setDate(t.getDate()-i);return key(t)})}
 function today(){
   const v=S.days[day]||{},sc=score(day);
@@ -133,13 +191,31 @@ function today(){
     else{const x=el("select");x.setAttribute("aria-label",f.n);["",...(f.t==="rate"?["1","2","3","4","5"]:f.o)].forEach(o=>{const p=el("option",o||"Choose");p.value=o;x.append(p)});x.value=v[f.id]||"";x.onchange=()=>set(f.id,x.value);c.append(x)}
     $("list").append(row)})})}
 function plan(){
-  $("items").replaceChildren();
-  GROUPS.forEach(g=>{const fs=S.fields.filter(f=>f.g===g);if(!fs.length)return;$("items").append(el("h2",g));fs.forEach(f=>{
-    const box=el("div",null,"item"),days=el("div",null,"days");
-    [["n","Name"],["note","How or when (optional)"]].forEach(([k,ph])=>{const i=el("input");i.value=f[k]||"";i.placeholder=ph;i.setAttribute("aria-label",ph);i.oninput=()=>{f[k]=i.value;save()};box.append(i)});
-    "SMTWTFS".split("").forEach((l,d)=>{const cur=f.days||[0,1,2,3,4,5,6],on=cur.includes(d),b=el("button",l,on?"on":"");b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d]);b.onclick=()=>{f.days=on?cur.filter(q=>q!==d):[...cur,d];save();render()};days.append(b)});
-    const x=el("button","Remove","x");x.onclick=()=>{if(x.textContent==="Remove"){x.textContent="Tap again to remove";return}S.fields=S.fields.filter(q=>q!==f);save();render()};
-    box.append(days,x);$("items").append(box)})})}
+  const items=$("items");
+  items.replaceChildren();
+  refreshPlanSummary();
+  if(!S.fields.length)items.append(el("p","Your plan is empty. Add a routine item below to get started.","empty-state"));
+  GROUPS.forEach(g=>{
+    const fs=S.fields.filter(f=>f.g===g);if(!fs.length)return;
+    const heading=el("div",null,"item-heading");
+    heading.append(el("h2",g),el("small",fs.length+" item"+(fs.length===1?"":"s")));
+    items.append(heading);
+    fs.forEach(f=>{
+      const box=el("div",null,"item"),days=el("div",null,"days");
+      [["n","Name"],["note","How or when (optional)"]].forEach(([k,ph])=>{const i=el("input");i.value=f[k]||"";i.placeholder=ph;i.setAttribute("aria-label",ph);i.oninput=()=>{f[k]=i.value;save()};box.append(i)});
+      "SMTWTFS".split("").forEach((l,d)=>{
+        const cur=f.days||[0,1,2,3,4,5,6],on=cur.includes(d),b=el("button",l,on?"on":"");
+        b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d]);
+        b.onclick=()=>{f.days=on?cur.filter(q=>q!==d):[...cur,d];b.className=on?"":"on";b.setAttribute("aria-pressed",String(!on));save();refreshPlanSummary()};
+        days.append(b)
+      });
+      const x=el("button","Remove","x remove");
+      x.setAttribute("aria-label","Remove "+(f.n||"routine item"));
+      x.onclick=()=>{if(window.confirm("Remove “"+(f.n||"this item")+"” from your plan?")){S.fields=S.fields.filter(q=>q!==f);save();render()}};
+      box.append(days,x);items.append(box)
+    })
+  })
+}
 function progress(){
   const t=key(new Date()),ks=lastDays(30).filter(k=>toDate(k)>=toDate(S.start)),sc=ks.map(k=>score(k)).filter(x=>x.p!==null);
   const avg=sc.length?Math.round(sc.reduce((a,x)=>a+x.p,0)/sc.length*100):0;
@@ -172,45 +248,115 @@ function mine(){const ks=lastDays(30).filter(k=>toDate(k)>=toDate(S.start)),a=ks
   let streak=0;for(const k of[...ks].reverse()){const p=score(k).p;if(p===null)continue;if(p>=.8)streak++;else if(k!==t)break}
   const num=p=>p===null?null:Math.round(p*100),td=score(t);
   return{pct:a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*100):0,streak,stats:{date:t,today:td.n+" of "+td.of,week:lastDays(7).map(k=>k===t||toDate(k)>=toDate(S.start)?num(score(k).p):null),onPlan:a.filter(p=>p>=.8).length,days:a.length}}}
+async function account(){
+  const auth=$("auth"),social=$("social"),unavailable=$("account-unavailable");
+  unavailable.hidden=!!db;
+  auth.hidden=!db||!!user;
+  social.hidden=!user;
+  if(!db||!user)return;
+  const accountId=user.id;
+  const{data,error}=await db.from("profiles").select("username,pct,streak").eq("id",accountId).maybeSingle();
+  if(!user||user.id!==accountId)return;
+  const panel=$("account-profile");
+  if(error){
+    panel.replaceChildren(el("div","Could not load your profile: "+error.message,"empty-state"));
+    return
+  }
+  const stats=mine(),name=data&&data.username?data.username:(user.email||"Your account").split("@")[0];
+  const top=el("div",null,"profile-top"),avatar=el("div",name.slice(0,1).toUpperCase(),"avatar"),identity=el("div");
+  identity.append(el("div","YOUR PROFILE","eyebrow"),el("h2",name),el("small",user.email||""));
+  top.append(avatar,identity);
+  const metrics=el("div",null,"profile-stats");
+  [[data?data.streak:stats.streak,"day streak"],[data?data.pct:stats.pct,"% on plan"],[stats.stats.days,"tracked days"]].forEach(([value,label])=>{
+    const item=el("div"),strong=el("strong",String(value));item.append(strong,el("small",label));metrics.append(item)
+  });
+  const sync=el("p","Your tracker and daily check-ins sync to this account while you’re signed in. The latest save status appears at the bottom of the app.","sync-copy");
+  panel.replaceChildren(top,metrics,sync)
+}
 async function push(){if(!user||!ready)return;
-  const rev=S.rev;
-  const[a,b,p]=await Promise.all([
-    db.from("states").upsert({user_id:user.id,data:{...S,dirty:false}}),
-    db.from("profiles").update(mine()).eq("id",user.id),
-    db.from("plans").update({items:shareable()}).eq("user_id",user.id)
-  ]);
-  if(!a.error&&!b.error&&!p.error&&S.rev===rev){S.dirty=false;localSave()}
-  $("msg").textContent=a.error||b.error||p.error?"Online save failed. Your entry is still on this device.":"Saved online."}
+  const rev=S.rev,accountId=user.id;
+  try{
+    const[a,b,p]=await Promise.all([
+      db.from("states").upsert({user_id:accountId,data:{...S,dirty:false}}),
+      db.from("profiles").update(mine()).eq("id",accountId),
+      db.from("plans").update({items:shareable()}).eq("user_id",accountId)
+    ]);
+    if(user.id!==accountId)return;
+    if(a.error||b.error||p.error){console.error("Online save failed.",a.error||b.error||p.error);$("msg").textContent="Online save failed. Your entry is still on this device.";return}
+    if(S.rev===rev){S.dirty=false;localSave();$("msg").textContent="Saved online."}
+    else $("msg").textContent="Saving your latest changes…"
+  }catch(error){
+    console.error("Could not reach the database while saving.",error);
+    $("msg").textContent="Online save failed. Your entry is still on this device."
+  }}
 const localSave=save;save=()=>{S.dirty=true;S.rev=(S.rev||0)+1;localSave();clearTimeout(timer);timer=setTimeout(push,800)};
 function card(name,pct,streak,s){const r=el("div",null,"row"),l=el("span",name);l.append(el("small","🔥 "+streak+" day streak"));r.append(l,el("div",pct+"%","pct"));
   if(s&&s.week){const w=el("div",null,"spark");w.setAttribute("role","img");w.setAttribute("aria-label","Last 7 days: "+s.week.map(p=>p===null?"none":p+"%").join(", "));s.week.forEach(p=>{const b=el("i");b.style.height=(p===null?4:Math.max(8,Math.min(100,Number(p))))+"%";if(p===null)b.style.opacity=.25;w.append(b)});
     r.append(w,el("small",(s.date===key(new Date())?"Today: "+s.today:"Last update: "+toDate(s.date).toDateString())+" · "+s.onPlan+" of "+s.days+" days on plan (last 30)"))}
   return r}
 async function friends(){
-  const box=$("people");$("auth").hidden=!db||!!user;$("social").hidden=!user;
-  if(!db){say("Demo: online accounts are not connected yet. Sam is a sample friend.");const m=mine();box.replaceChildren(card("You",m.pct,m.streak,m.stats),card("Sam (sample)",72,4,{date:key(new Date()),today:"6 of 9",week:[60,80,100,40,90,80,67],onPlan:12,days:20}));return}
-  if(!user){box.replaceChildren();return}
-  const[p,f]=await Promise.all([db.from("profiles").select("*"),db.from("friendships").select("*")]);
+  const box=$("people");$("invite-box").hidden=!user;
+  if(!db){say("Online accounts are unavailable. Sam is a sample friend.");const m=mine();box.replaceChildren(card("You",m.pct,m.streak,m.stats),card("Sam (sample)",72,4,{date:key(new Date()),today:"6 of 9",week:[60,80,100,40,90,80,67],onPlan:12,days:20}));return}
+  if(!user){say("Sign in from Account to sync your tracker and connect with friends.");box.replaceChildren(card("Sam (sample)",72,4,{date:key(new Date()),today:"6 of 9",week:[60,80,100,40,90,80,67],onPlan:12,days:20}));return}
+  const[p,f]=await Promise.all([db.from("profiles").select("id,username,pct,streak,stats"),db.from("friendships").select("*")]);
   if(p.error||f.error){say("Could not load friends.");return}
-  box.replaceChildren(...p.data.sort((a,b)=>b.streak-a.streak).map(x=>card(x.id===user.id?x.username+" (you)":x.username,x.pct,x.streak,x.stats)));
+  const peers=p.data.filter(x=>x.id!==user.id).sort((a,b)=>b.streak-a.streak);
+  box.replaceChildren(...peers.map(x=>card(x.username,x.pct,x.streak,x.stats)));
+  if(!peers.length)box.append(el("p","No friends yet. Add someone by username to see each other’s shared progress.","empty-state"));
   f.data.filter(q=>!q.accepted).forEach(q=>{const got=q.to_id===user.id,r=el("div",null,"row");r.append(el("span",got?q.from_name:q.to_name));
     if(got){const b=el("button","Accept");b.onclick=async()=>{const{error}=await db.rpc("accept_friend",{friend_id:q.from_id});say(error?error.message:"Friend request accepted.");friends()};r.append(b)}
     else r.append(el("small","Request sent"));box.append(r)})}
-async function start(u){user=u;
+async function start(u){
+  const accountKey=KEY+":"+u.id;
+  try{
+    const saved=JSON.parse(localStorage.getItem(accountKey)||"null");
+    if(saved&&saved.fields&&saved.days)S=saved;
+    else if(S.owner&&S.owner!==u.id)S=initialState()
+  }catch(error){console.error("Could not read this account's local tracker data.",error);$("msg").textContent="Could not read saved data from this browser.";if(S.owner&&S.owner!==u.id)S=initialState()}
+  storeKey=accountKey;user=u;
   if(S.owner===u.id&&S.dirty){ready=true;push();render();return}
   const before=S.rev;
   const{data,error}=await db.from("states").select("data").eq("user_id",u.id).maybeSingle();
-  if(error){say("Could not load your data. Reload to try again.");return}
+  if(error){console.error("Could not load tracker data.",error);$("msg").textContent="Could not load your cloud data. Your browser copy is safe; reconnect and retry.";render();return}
   if(data){if(S.rev===before)S=data.data;else S={...data.data,days:{...data.data.days,...S.days},dirty:true,rev:S.rev}}S.owner=u.id;localSave();ready=true;if(!data||S.dirty)push();render()}
 window.addEventListener("online",()=>{if(user)ready?push():start(user)});
 if(db){
   db.auth.getSession().then(({data})=>data.session&&start(data.session.user));
-  $("login").onsubmit=async e=>{e.preventDefault();const email=$("email").value,password=$("pass").value,up=e.submitter.name==="up",username=$("uname").value;
-    if(up&&!username){say("Choose a username.");return}
-    const r=up?await db.auth.signUp({email,password,options:{data:{username}}}):await db.auth.signInWithPassword({email,password});
-    if(r.error)say(r.error.message);else if(r.data.session){say("");start(r.data.user)}else say("Check your email to confirm, then sign in.")};
+  let authMode="signin";
+  function setAuthMode(mode){
+    authMode=mode;
+    const signup=mode==="signup";
+    $("signin-mode").setAttribute("aria-pressed",String(!signup));
+    $("signup-mode").setAttribute("aria-pressed",String(signup));
+    $("username-field").hidden=!signup;
+    $("uname").required=signup;
+    $("pass").autocomplete=signup?"new-password":"current-password";
+    $("pass").minLength=signup?8:1;
+    $("auth-title").textContent=signup?"Create your account":"Welcome back";
+    $("auth-copy").textContent=signup?"Create a Lockin account to keep your tracker in sync across devices.":"Sign in to sync your tracker and connect with friends.";
+    $("auth-submit").textContent=signup?"Create account":"Sign in";
+    $("auth-note").textContent=""
+  }
+  $("signin-mode").onclick=()=>setAuthMode("signin");
+  $("signup-mode").onclick=()=>setAuthMode("signup");
+  setAuthMode("signin");
+  $("login").onsubmit=async e=>{
+    e.preventDefault();
+    const email=$("email").value.trim(),password=$("pass").value,signup=authMode==="signup",username=$("uname").value.trim().toLowerCase();
+    if(signup&&!/^[a-z0-9_]{3,20}$/.test(username)){$("auth-note").textContent="Choose a username with 3–20 lowercase letters, numbers, or underscores.";return}
+    const submit=$("auth-submit");submit.disabled=true;$("auth-note").textContent=signup?"Creating your account…":"Signing in…";
+    try{
+      const r=signup
+        ?await db.auth.signUp({email,password,options:{data:{username}}})
+        :await db.auth.signInWithPassword({email,password});
+      if(r.error)$("auth-note").textContent=r.error.message;
+      else if(r.data.session){$("auth-note").textContent="";await start(r.data.user)}
+      else $("auth-note").textContent="Account created. Check your email to confirm, then come back and sign in."
+    }catch(error){console.error("Authentication request failed.",error);$("auth-note").textContent="Could not connect. Check your internet connection and try again."}
+    finally{submit.disabled=false}
+  };
   $("invite").onsubmit=async e=>{e.preventDefault();const{error}=await db.rpc("add_friend",{name:$("friend").value.trim().toLowerCase()});say(error?error.message:"Request sent.");friends()};
-  $("out").onclick=async()=>{clearTimeout(timer);await push();await db.auth.signOut();try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+  $("out").onclick=async()=>{clearTimeout(timer);await push();const{error}=await db.auth.signOut();if(error){$("auth-note").textContent="Could not sign out: "+error.message;return}user=null;ready=false;render()};
 }
 const tick=$("list");tick.addEventListener("click",()=>{if(score(day).p===1){$("bar").classList.remove("pop");void $("bar").offsetWidth;$("bar").classList.add("pop")}});
 </script>
@@ -230,10 +376,29 @@ friends=async function(){await showPeople();const box=$("plans");
   if(!user){box.replaceChildren();return}
   const[r,p]=await Promise.all([db.from("plans").select("*"),db.from("profiles").select("id,username")]);
   if(r.error||p.error){say("Could not load shared plans.");return}
-  const own=r.data.some(x=>x.user_id===user.id),share=el("button",own?"Update my shared plan":"Share my fields and today’s ticks"),tools=el("div",null,"tools");
-  share.onclick=async()=>{const{error}=await db.from("plans").upsert({user_id:user.id,items:shareable()});await friends();say(error?"Could not share.":"Plan shared.")};tools.append(share);
-  if(own){const stop=el("button","Stop sharing");stop.onclick=async()=>{const{error}=await db.from("plans").delete().eq("user_id",user.id);await friends();say(error?"Could not stop sharing.":"Sharing stopped.")};tools.append(stop)}
-  box.replaceChildren(tools,el("h2","Shared plans"),...r.data.filter(x=>x.user_id!==user.id).map(x=>planRow((p.data.find(q=>q.id===x.user_id)||{}).username||"Friend",x.items.filter(f=>!unsafe(f)))))};
+  const own=r.data.some(x=>x.user_id===user.id),share=el("button",own?"Update shared plan":"Share my routine"),tools=el("div",null,"tools"),shareCard=el("div",null,"share-card");
+  shareCard.append(el("div","SHARE WITH FRIENDS","eyebrow"),el("h2",own?"Your routine is shared":"Share your routine"),el("p","Friends can see the routine items you choose to share and today’s check-ins. Private or sensitive items are excluded."));
+  share.onclick=async()=>{
+    share.disabled=true;
+    try{
+      const{error}=await db.from("plans").upsert({user_id:user.id,items:shareable()});
+      if(error){console.error("Could not share the plan.",error);say("Could not share your plan: "+error.message)}
+      else say(own?"Your shared routine is updated.":"Your routine is now shared.")
+      await friends()
+    }catch(error){console.error("Could not reach the database while sharing the plan.",error);say("Could not reach the database. Try sharing again.")}
+    finally{share.disabled=false}
+  };
+  tools.append(share);
+  if(own){const stop=el("button","Stop sharing");stop.onclick=async()=>{
+    if(!window.confirm("Stop sharing your routine with friends?"))return;
+    stop.disabled=true;
+    try{const{error}=await db.from("plans").delete().eq("user_id",user.id);if(error){console.error("Could not stop sharing the plan.",error);say("Could not stop sharing: "+error.message)}else say("Sharing stopped.");await friends()}
+    catch(error){console.error("Could not reach the database while stopping plan sharing.",error);say("Could not reach the database. Try again.")}
+    finally{stop.disabled=false}
+  };tools.append(stop)}
+  shareCard.append(tools);
+  const otherPlans=r.data.filter(x=>x.user_id!==user.id);
+  box.replaceChildren(el("h2","Shared plans"),shareCard,...(otherPlans.length?otherPlans.map(x=>planRow((p.data.find(q=>q.id===x.user_id)||{}).username||"Friend",x.items.filter(f=>!unsafe(f)))):[el("p","Your friends’ shared routines will show up here.","empty-state")]))};
 if(view==="friends")friends();
 </script>
 <script>
@@ -287,5 +452,185 @@ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(timer);push()}});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 </script>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f3f6f1;
+  --glass:#ffffff;
+  --line:#dce6dc;
+  --text:#1b3025;
+  --dim:#6c7d72;
+  --yes:#287654;
+  --no:#bd625d;
+  --yes-soft:#e5f2e9;
+  box-sizing:border-box
+}
+body{
+  min-height:100vh;
+  color:var(--text);
+  background:
+    radial-gradient(70% 40% at 100% 0,rgba(197,223,197,.45),transparent),
+    radial-gradient(55% 40% at 0 30%,rgba(229,236,215,.55),transparent),
+    var(--bg);
+  font:15px/1.55 Inter,"Segoe UI",system-ui,sans-serif
+}
+main{max-width:760px;padding:26px 22px 72px}
+.app-header{margin-bottom:18px}
+.brand{gap:11px;font-size:30px;font-weight:800;letter-spacing:-.04em}
+.brand img{width:42px;height:42px;border-radius:14px;box-shadow:0 6px 16px rgba(28,66,47,.14)}
+.app-header>p{margin:5px 0 0 53px;font-size:13px;color:var(--dim)}
+nav{
+  position:sticky;top:12px;z-index:5;
+  margin:16px 0 24px;padding:6px;gap:4px;
+  border:1px solid rgba(216,228,217,.9);border-radius:18px;
+  background:rgba(255,255,255,.82);
+  box-shadow:0 8px 26px rgba(37,66,47,.07);
+  backdrop-filter:blur(16px)
+}
+nav button{min-height:44px;border:0;border-radius:12px;color:var(--dim);font-size:13px;font-weight:700}
+nav button:hover{background:#f1f6f0;color:var(--text)}
+nav .on,nav .on:hover{background:var(--yes);color:#fff;box-shadow:0 4px 10px rgba(40,118,84,.2)}
+input,select,textarea,button{
+  color:var(--text);background:#fff;border:1px solid var(--line);border-radius:12px
+}
+input,select,textarea{box-shadow:inset 0 1px 2px rgba(20,50,32,.025)}
+input::placeholder,textarea::placeholder{color:#98a69b}
+button{font-weight:650;transition:background .18s,border-color .18s,box-shadow .18s,transform .12s}
+button:hover{border-color:#b9cbbd;box-shadow:0 3px 10px rgba(30,70,43,.07)}
+button:active{transform:translateY(1px) scale(.99)}
+:focus-visible{outline:3px solid rgba(40,118,84,.35);outline-offset:2px}
+option{background:#fff;color:var(--text)}
+.eyebrow{color:var(--yes);font-size:10px;letter-spacing:.15em}
+.page-intro{margin:5px 0 18px}
+.page-intro h2{margin:2px 0;font-size:28px;letter-spacing:-.04em}
+.page-intro p{color:var(--dim)}
+#today{
+  padding:22px;border:1px solid rgba(220,230,220,.9);border-radius:24px;
+  background:rgba(255,255,255,.7);box-shadow:0 12px 32px rgba(42,72,49,.055)
+}
+#today .page-intro{margin:0 0 18px}
+#today .page-intro h2{font-size:25px}
+#today #date{margin:2px 0 0;font-size:13px;color:var(--dim)}
+#week{gap:8px;margin-top:8px}
+#week button{min-height:62px;padding:8px 3px;border:1px solid transparent;border-radius:14px;background:#f5f8f4;color:var(--dim)}
+#week button div:first-child{font-size:11px}
+#week button div+div{margin-top:3px;font-size:17px;font-weight:750;color:var(--text)}
+#week button.on,#week button.on:hover{border-color:var(--yes);background:var(--yes);color:#fff;box-shadow:0 5px 12px rgba(40,118,84,.18)}
+#week button.on div+div{color:#fff}
+#bar{height:9px;margin:18px 0 9px;background:#e5ece5;border-radius:99px}
+#fill{background:linear-gradient(90deg,#69ad7e,var(--yes));border-radius:99px}
+#count{margin:0 0 12px;color:var(--dim);font-size:13px;font-weight:650}
+#list>h2{margin:22px 2px 8px;color:var(--yes);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.row,.item{margin-top:8px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--glass);box-shadow:0 3px 12px rgba(32,64,43,.035)}
+.row{gap:12px}
+.row>span{color:var(--text)}
+.row .ctl{gap:8px}
+.row .ctl button{min-width:72px;background:#f5f8f4}
+.row .ctl button.y{border-color:var(--yes);background:var(--yes);color:#fff}
+.row .ctl button.n{border-color:#efd9d7;background:#fff2f0;color:var(--no)}
+.row .ctl button:hover{box-shadow:0 3px 9px rgba(32,64,43,.1)}
+.run{border:1px solid #cfe2d2;background:linear-gradient(135deg,#edf7ed,#fff);border-radius:18px}
+.run strong{color:var(--yes)}
+#plan>.plan-intro{padding:4px 2px 0}
+.plan-summary div,.profile-stats div{border:1px solid var(--line);border-radius:15px;background:#fff;box-shadow:0 3px 10px rgba(32,64,43,.03)}
+.plan-summary strong,.profile-stats strong{color:var(--yes)}
+.item-heading{margin:22px 2px 7px}
+.item-heading h2{font-size:14px;font-weight:800;letter-spacing:.02em}
+.item-heading small{padding:4px 9px;border-radius:99px;background:#e8f1e8;color:var(--dim);font-size:11px}
+.item{gap:10px}
+.item input,.item select{width:100%;background:#fbfdfb}
+.days{gap:6px}
+.days button{min-height:38px;border:1px solid #e6ece6;background:#f6f8f5;color:var(--dim);font-size:12px}
+.days button.on,.days button.on:hover{border-color:var(--yes);background:var(--yes-soft);color:var(--yes);box-shadow:none}
+.item .remove{border:0;background:#fff4f2;color:var(--no)}
+.item .remove:hover{background:#fbe7e4}
+.panel,.auth-card,.profile-card{
+  border:1px solid rgba(217,229,218,.95);border-radius:22px;background:#fff;
+  box-shadow:0 12px 30px rgba(39,70,46,.065)
+}
+.panel h2,.share-card h2{font-size:19px;letter-spacing:-.025em}
+.panel #add{margin-top:14px}
+#add input,#add select{width:100%;background:#fbfdfb}
+#add button,.auth-card form button,#invite button{
+  min-height:48px;border:0;background:var(--yes);color:#fff;font-weight:750;
+  box-shadow:0 5px 12px rgba(40,118,84,.16)
+}
+#add button:hover,.auth-card form button:hover,#invite button:hover{background:#206746}
+#prog>h2{margin:24px 0 10px;font-size:20px;letter-spacing:-.025em}
+#prog>h2:first-child{margin-top:4px}
+#prog>p{font-size:15px;color:var(--dim)}
+#prog .row{margin-top:7px}
+.cal{gap:7px;margin-top:12px}
+.cal button{min-height:38px;border:1px solid #e4ebe3;border-radius:10px;background:#fff;color:var(--dim)}
+.badges span{border-color:var(--line);background:#fff}
+.badges .won{border-color:#bfddc6;background:#e9f5eb;color:var(--yes)}
+#friends>.page-intro{margin-bottom:20px}
+#people .row{border-radius:17px}
+#people .row>.pct{color:var(--yes)}
+#note{margin:6px 0 12px;font-size:13px}
+#invite-box{margin:0 0 20px}
+.share-card{margin-top:14px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 5px 18px rgba(32,64,43,.04)}
+.share-card>.eyebrow{margin-bottom:3px}
+.share-card .tools{margin-top:14px}
+.share-card .tools button:first-child{border:0;background:var(--yes);color:#fff}
+.share-card .tools button:last-child:not(:first-child){color:var(--no)}
+#plans>h2{margin-top:28px;font-size:20px}
+#plans details>summary{font-weight:750}
+#plans details>button{margin-top:10px}
+#account{max-width:620px;margin:0 auto}
+.auth-card{position:relative;overflow:hidden;padding:clamp(22px,5vw,36px);background:linear-gradient(145deg,#fff 55%,#f0f7ef)}
+.auth-card:before{content:"";position:absolute;top:-72px;right:-60px;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(149,198,154,.2),transparent 70%);pointer-events:none}
+.auth-card>*{position:relative}
+.auth-card h2{margin:5px 0 7px;font-size:30px;letter-spacing:-.045em}
+.auth-card>p{max-width:48ch}
+.auth-switch{border-color:#e4ece3;background:#f5f8f4}
+.auth-switch button{min-height:42px}
+.auth-switch button[aria-pressed="true"]{background:#fff;color:var(--yes);box-shadow:0 2px 8px rgba(32,64,43,.09)}
+.form-label{gap:7px;color:var(--text);font-size:12px;font-weight:700}
+.auth-card input{min-height:48px;border-radius:13px;background:#fff}
+.sync-copy{border:1px solid #e7eee6;background:#f5f8f4;color:var(--dim)}
+.profile-card{padding:22px}
+.avatar{background:var(--yes-soft);color:var(--yes)}
+.profile-top h2{font-size:24px}
+.profile-stats{gap:10px}
+.profile-stats div{padding:14px 12px}
+.profile-stats small{color:var(--dim)}
+.tools{border-color:var(--line)}
+.tools button{background:#fff}
+#msg{margin-top:18px;padding:11px 14px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.7);font-size:13px}
+main>p:last-child{margin:18px 2px 0;font-size:12px}
+@media(max-width:700px){
+  main{padding:18px 14px calc(108px + env(safe-area-inset-bottom,0px))}
+  .app-header{margin-bottom:14px}
+  .brand{font-size:28px}
+  .brand img{width:38px;height:38px}
+  .app-header>p{margin-left:49px;font-size:12px}
+  nav{
+    position:fixed;top:auto;bottom:0;left:0;right:0;z-index:20;
+    margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));
+    border:1px solid #e0e9df;border-width:1px 0 0;border-radius:20px 20px 0 0;
+    background:rgba(250,252,249,.95);box-shadow:0 -8px 24px rgba(31,60,40,.09)
+  }
+  nav button{min-height:48px;padding:4px 2px;font-size:11px}
+  #today{padding:16px 13px;border-radius:20px}
+  #week{gap:4px}
+  #week button{min-height:56px;padding:6px 1px;border-radius:12px}
+  #week button div:first-child{font-size:10px}
+  #week button div+div{font-size:15px}
+  .row,.item{padding:12px}
+  .row>span{font-size:15px}
+  .row .ctl{width:100%}
+  .row .ctl>*{flex:1;min-height:44px}
+  .row>.pct{margin-left:auto}
+  .days{gap:4px}
+  .days button{min-height:36px;padding:4px 0}
+  .auth-card{padding:22px 18px}
+  .auth-card h2{font-size:27px}
+  .profile-stats{gap:6px}
+  .profile-stats div{padding:11px 8px}
+  .profile-stats strong{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important}}
+</style>
 </body>
 </html>
