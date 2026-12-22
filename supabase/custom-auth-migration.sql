@@ -44,6 +44,8 @@ create table if not exists public.auth_rate_limits (
   window_started_at timestamptz not null,
   attempts integer not null check (attempts > 0)
 );
+create index if not exists auth_rate_limits_window_started_at_idx
+  on public.auth_rate_limits (window_started_at);
 
 alter table public.profiles drop constraint if exists profiles_id_fkey;
 alter table public.profiles

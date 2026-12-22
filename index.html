@@ -90,7 +90,13 @@ nav .on{background:rgba(143,227,192,.16);color:var(--yes)}
 .pop{animation:pop .5s}@keyframes pop{50%{transform:scale(1.03)}}
 </style>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0c1220">
+<meta id="theme-color" name="theme-color" content="#f3f6f1">
+<script>
+try{
+  const savedTheme=localStorage.getItem("lockin-theme-v1");
+  if(["sage","ocean","lavender","rose","midnight"].includes(savedTheme))document.documentElement.dataset.theme=savedTheme
+}catch(error){console.warn("Could not load the saved theme.",error)}
+</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 input,select,textarea{font-size:16px}
@@ -142,6 +148,17 @@ nav button{min-height:52px;padding:4px;font-size:12px;font-weight:700}
 <p class="sync-copy">Your password is securely hashed by the Lockin server. Tracker data syncs to your account when you’re signed in.</p>
 </div>
 <div id="social" hidden><div id="account-profile" class="profile-card"></div><div class="tools"><button id="out" type="button">Sign out</button></div></div>
+<div class="panel appearance-panel">
+<div class="eyebrow">APPEARANCE</div><h2>Choose your theme</h2><p>Your choice is saved on this device.</p>
+<div class="theme-grid" role="group" aria-label="Choose a color theme">
+<button class="theme-choice" type="button" data-theme-choice="sage" aria-pressed="true"><span class="theme-preview sage-preview" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-name">Sage</span><small>Calm &amp; natural</small></button>
+<button class="theme-choice" type="button" data-theme-choice="ocean" aria-pressed="false"><span class="theme-preview ocean-preview" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-name">Ocean</span><small>Cool &amp; clear</small></button>
+<button class="theme-choice" type="button" data-theme-choice="lavender" aria-pressed="false"><span class="theme-preview lavender-preview" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-name">Lavender</span><small>Soft &amp; focused</small></button>
+<button class="theme-choice" type="button" data-theme-choice="rose" aria-pressed="false"><span class="theme-preview rose-preview" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-name">Rose</span><small>Warm &amp; gentle</small></button>
+<button class="theme-choice" type="button" data-theme-choice="midnight" aria-pressed="false"><span class="theme-preview midnight-preview" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-name">Midnight</span><small>Easy on the eyes</small></button>
+</div>
+<p id="theme-status" role="status" aria-live="polite"></p>
+</div>
 </section>
 <div class="tools"><button id="exp">Export backup</button><button id="imp">Import backup</button><input id="file" type="file" accept=".json" hidden></div>
 <p id="msg" role="status">Saves automatically in this browser.</p>
@@ -655,5 +672,120 @@ main>p:last-child{margin:18px 2px 0;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important}}
 </style>
+<style>
+:root{
+  --surface:#fff;--surface-soft:#f5f8f4;--surface-subtle:#fbfdfb;--accent-text:#fff;--accent-hover:#206746;
+  --nav-bg:rgba(255,255,255,.82);--nav-mobile-bg:rgba(250,252,249,.95);--nav-hover:#f1f6f0;
+  --glow-one:rgba(197,223,197,.45);--glow-two:rgba(229,236,215,.55);--shadow:rgba(37,66,47,.07);--shadow-strong:rgba(37,66,47,.14);
+  --focus:rgba(40,118,84,.35);--placeholder:#718579;--progress-track:#e5ece5;--progress-start:#69ad7e;
+  --danger-bg:#fff2f0;--danger-border:#efd9d7;--danger-hover:#fbe7e4;--run-bg:#edf7ed;--run-border:#cfe2d2;
+  --chip-bg:#e8f1e8;--soft-border:#e6ece6;--status-bg:rgba(255,255,255,.7);--card-bg:rgba(255,255,255,.7)
+}
+:root[data-theme="ocean"]{
+  color-scheme:light;--bg:#edf5fb;--glass:#fff;--line:#d5e4ef;--text:#183044;--dim:#627b8e;--yes:#28729a;--no:#b95d64;--yes-soft:#e1f1f8;
+  --surface:#fff;--surface-soft:#f1f7fb;--surface-subtle:#f7fbfe;--accent-text:#fff;--accent-hover:#205d7e;--nav-bg:rgba(255,255,255,.86);--nav-mobile-bg:rgba(247,251,254,.96);--nav-hover:#eaf4fa;
+  --glow-one:rgba(147,201,228,.34);--glow-two:rgba(182,220,239,.34);--shadow:rgba(25,65,91,.08);--shadow-strong:rgba(25,65,91,.15);--focus:rgba(40,114,154,.35);--placeholder:#778da0;
+  --progress-track:#dceaf2;--progress-start:#65a8c9;--danger-bg:#fff1f1;--danger-border:#efd8da;--danger-hover:#fbe8e9;--run-bg:#eaf5fb;--run-border:#c9e0ed;--chip-bg:#e5f1f8;--soft-border:#dce8f0;--status-bg:rgba(255,255,255,.76);--card-bg:rgba(255,255,255,.76)
+}
+:root[data-theme="lavender"]{
+  color-scheme:light;--bg:#f4f1fb;--glass:#fff;--line:#e1dbee;--text:#302642;--dim:#776d89;--yes:#7052a8;--no:#b85f68;--yes-soft:#eee8f8;
+  --surface:#fff;--surface-soft:#f7f4fc;--surface-subtle:#fbfaff;--accent-text:#fff;--accent-hover:#593c8f;--nav-bg:rgba(255,255,255,.85);--nav-mobile-bg:rgba(250,248,254,.96);--nav-hover:#f0ebf8;
+  --glow-one:rgba(194,174,226,.32);--glow-two:rgba(222,210,239,.36);--shadow:rgba(60,43,87,.08);--shadow-strong:rgba(60,43,87,.15);--focus:rgba(112,82,168,.35);--placeholder:#8d829c;
+  --progress-track:#e8e1f0;--progress-start:#a58bd0;--danger-bg:#fff1f1;--danger-border:#efd8da;--danger-hover:#fbe8e9;--run-bg:#f2ecfa;--run-border:#ded2ef;--chip-bg:#eee8f6;--soft-border:#e8e1f0;--status-bg:rgba(255,255,255,.76);--card-bg:rgba(255,255,255,.76)
+}
+:root[data-theme="rose"]{
+  color-scheme:light;--bg:#fff4f1;--glass:#fff;--line:#f0dedb;--text:#432a2b;--dim:#886d6d;--yes:#a54f64;--no:#bd6259;--yes-soft:#fae7ec;
+  --surface:#fff;--surface-soft:#fff7f5;--surface-subtle:#fffbfa;--accent-text:#fff;--accent-hover:#8f4054;--nav-bg:rgba(255,255,255,.86);--nav-mobile-bg:rgba(255,250,248,.96);--nav-hover:#fff0ec;
+  --glow-one:rgba(244,190,183,.3);--glow-two:rgba(251,218,204,.36);--shadow:rgba(91,48,48,.08);--shadow-strong:rgba(91,48,48,.15);--focus:rgba(165,79,100,.35);--placeholder:#a18a86;
+  --progress-track:#f2e2de;--progress-start:#d68786;--danger-bg:#fff0ee;--danger-border:#f0d7d2;--danger-hover:#fbe3df;--run-bg:#fff0ec;--run-border:#efd5d3;--chip-bg:#f8e9e8;--soft-border:#f0e2df;--status-bg:rgba(255,255,255,.78);--card-bg:rgba(255,255,255,.78)
+}
+:root[data-theme="midnight"]{
+  color-scheme:dark;--bg:#101723;--glass:#182334;--line:#2d3b4e;--text:#edf2fb;--dim:#a5b1c3;--yes:#8fe3c0;--no:#f2a0a8;--yes-soft:rgba(143,227,192,.16);
+  --surface:#182334;--surface-soft:#202c3d;--surface-subtle:#141f2e;--accent-text:#10221b;--accent-hover:#b4f0d5;--nav-bg:rgba(16,23,35,.9);--nav-mobile-bg:rgba(13,20,31,.96);--nav-hover:#233247;
+  --glow-one:rgba(63,112,151,.24);--glow-two:rgba(63,87,133,.18);--shadow:rgba(0,0,0,.2);--shadow-strong:rgba(0,0,0,.35);--focus:rgba(143,227,192,.45);--placeholder:#8391a5;
+  --progress-track:#2a3749;--progress-start:#58b18d;--danger-bg:#39272f;--danger-border:#58333d;--danger-hover:#50323a;--run-bg:#1a302b;--run-border:#355144;--chip-bg:#243649;--soft-border:#334155;--status-bg:rgba(24,35,52,.78);--card-bg:rgba(24,35,52,.78)
+}
+body{background:radial-gradient(70% 40% at 100% 0,var(--glow-one),transparent),radial-gradient(55% 40% at 0 30%,var(--glow-two),transparent),var(--bg)}
+nav{border-color:var(--line);background:var(--nav-bg);box-shadow:0 8px 26px var(--shadow)}
+nav button:hover{background:var(--nav-hover);color:var(--text)}
+nav .on,nav .on:hover{background:var(--yes);color:var(--accent-text);box-shadow:0 4px 10px var(--shadow-strong)}
+input,select,textarea,button{color:var(--text);background:var(--surface);border-color:var(--line)}
+input::placeholder,textarea::placeholder{color:var(--placeholder)}
+button:hover{border-color:var(--line);box-shadow:0 3px 10px var(--shadow)}
+:focus-visible{outline-color:var(--focus)}
+option{background:var(--surface);color:var(--text)}
+#today{border-color:var(--line);background:var(--card-bg);box-shadow:0 12px 32px var(--shadow)}
+#week button{background:var(--surface-soft);color:var(--dim)}
+#week button.on,#week button.on:hover{border-color:var(--yes);background:var(--yes);color:var(--accent-text);box-shadow:0 5px 12px var(--shadow-strong)}
+#week button.on div+div{color:var(--accent-text)}
+#bar{background:var(--progress-track)}
+#fill{background:linear-gradient(90deg,var(--progress-start),var(--yes))}
+.row,.item{background:var(--glass);box-shadow:0 3px 12px var(--shadow)}
+.row .ctl button{background:var(--surface-soft)}
+.row .ctl button.y{border-color:var(--yes);background:var(--yes);color:var(--accent-text)}
+.row .ctl button.n{border-color:var(--danger-border);background:var(--danger-bg);color:var(--no)}
+.run{border-color:var(--run-border);background:linear-gradient(135deg,var(--run-bg),var(--surface))}
+.plan-summary div,.profile-stats div{border-color:var(--line);background:var(--surface);box-shadow:0 3px 10px var(--shadow)}
+.item-heading small{background:var(--chip-bg);color:var(--dim)}
+.item input,.item select,#add input,#add select{background:var(--surface-subtle)}
+.days button{border-color:var(--soft-border);background:var(--surface-soft);color:var(--dim)}
+.days button.on,.days button.on:hover{border-color:var(--yes);background:var(--yes-soft);color:var(--yes)}
+.item .remove{background:var(--danger-bg);color:var(--no)}
+.item .remove:hover{background:var(--danger-hover)}
+.panel,.auth-card,.profile-card,.share-card{border-color:var(--line);background:var(--surface);box-shadow:0 12px 30px var(--shadow)}
+#add button,.auth-card form button,#invite button,.share-card .tools button:first-child{background:var(--yes);color:var(--accent-text)}
+#add button:hover,.auth-card form button:hover,#invite button:hover{background:var(--accent-hover)}
+.cal button,.badges span,.tools button{border-color:var(--soft-border);background:var(--surface);color:var(--dim)}
+.badges .won{border-color:var(--run-border);background:var(--yes-soft);color:var(--yes)}
+.share-card{box-shadow:0 5px 18px var(--shadow)}
+.auth-card{background:linear-gradient(145deg,var(--surface) 55%,var(--surface-soft))}
+.auth-card:before{background:radial-gradient(circle,var(--glow-one),transparent 70%)}
+.auth-switch{border-color:var(--line);background:var(--surface-soft)}
+.auth-switch button[aria-pressed="true"]{background:var(--surface);color:var(--yes);box-shadow:0 2px 8px var(--shadow)}
+.auth-card input{background:var(--surface)}
+.sync-copy{border-color:var(--line);background:var(--surface-soft);color:var(--dim)}
+#msg{background:var(--status-bg)}
+@media(max-width:700px){nav{border-color:var(--nav-border,var(--line));background:var(--nav-mobile-bg);box-shadow:0 -8px 24px var(--shadow-strong)}}
+.appearance-panel{margin-top:22px}
+.appearance-panel>h2{margin:5px 0;font-size:21px}
+.theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:15px}
+.theme-choice{display:grid;gap:4px;text-align:left;padding:9px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:none}
+.theme-choice[aria-pressed="true"]{border:2px solid var(--yes);padding:8px;background:var(--yes-soft)}
+.theme-choice:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.theme-preview{display:flex;gap:5px;height:30px;padding:5px;border-radius:9px;background:var(--preview-bg)}
+.theme-preview i{flex:1;border-radius:5px;background:var(--preview-surface)}
+.theme-preview i:nth-child(2){background:var(--preview-soft)}
+.theme-preview i:nth-child(3){background:var(--preview-accent)}
+.sage-preview{--preview-bg:#f3f6f1;--preview-surface:#fff;--preview-soft:#e5f2e9;--preview-accent:#287654}
+.ocean-preview{--preview-bg:#edf5fb;--preview-surface:#fff;--preview-soft:#e1f1f8;--preview-accent:#28729a}
+.lavender-preview{--preview-bg:#f4f1fb;--preview-surface:#fff;--preview-soft:#eee8f8;--preview-accent:#7052a8}
+.rose-preview{--preview-bg:#fff4f1;--preview-surface:#fff;--preview-soft:#fae7ec;--preview-accent:#a54f64}
+.midnight-preview{--preview-bg:#101723;--preview-surface:#182334;--preview-soft:#243649;--preview-accent:#8fe3c0}
+.theme-name{font-size:13px;font-weight:800;color:var(--text)}
+.theme-choice small{font-size:11px;color:var(--dim)}
+#theme-status{min-height:1em;margin:10px 0 0;font-size:12px}
+@media(max-width:700px){.theme-grid{gap:7px}.theme-choice{padding:8px}.theme-choice[aria-pressed="true"]{padding:7px}}
+</style>
+<script>
+(()=>{
+  const colors={sage:"#f3f6f1",ocean:"#edf5fb",lavender:"#f4f1fb",rose:"#fff4f1",midnight:"#101723"};
+  function applyTheme(name,persist){
+    if(!Object.prototype.hasOwnProperty.call(colors,name))return;
+    document.documentElement.dataset.theme=name;
+    $("theme-color").content=colors[name];
+    document.querySelectorAll("[data-theme-choice]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.themeChoice===name)));
+    if(!persist)return;
+    try{
+      localStorage.setItem("lockin-theme-v1",name);
+      $("theme-status").textContent="Theme saved on this device."
+    }catch(error){
+      console.error("Could not save your theme preference.",error);
+      $("theme-status").textContent="Theme applied, but could not be saved on this device."
+    }
+  }
+  applyTheme(document.documentElement.dataset.theme||"sage",false);
+  document.querySelectorAll("[data-theme-choice]").forEach(button=>button.addEventListener("click",()=>applyTheme(button.dataset.themeChoice,true)))
+})();
+</script>
 </body>
 </html>

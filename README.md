@@ -4,8 +4,10 @@
 
 Lockin uses its own username-and-password authentication on Vercel Functions. Passwords are hashed on the server, sessions use random `HttpOnly` cookies, and user data is accessed only through authenticated API routes. Supabase is used only as the PostgreSQL database; the app does not use Supabase Auth or expose database credentials in the browser.
 
+The Account tab includes five appearance themes (Sage, Ocean, Lavender, Rose, and Midnight). Your selection is saved locally on the device.
+
 1. In Supabase SQL Editor, run [`supabase/schema.sql`](./supabase/schema.sql) if the app tables do not exist yet.
-2. Run [`supabase/custom-auth-migration.sql`](./supabase/custom-auth-migration.sql). It creates the custom account/session tables, updates the app table references, disables the old Supabase Auth profile trigger, and copies existing UUIDs and bcrypt password hashes where available. Existing bcrypt accounts can sign in with their existing username and password; their password hash is upgraded to scrypt after successful sign-in. Existing accounts without a supported password hash need manual account recovery.
+2. Run [`supabase/custom-auth-migration.sql`](./supabase/custom-auth-migration.sql). It creates the custom account/session tables, updates the app table references, disables the old Supabase Auth profile trigger, and copies existing UUIDs and bcrypt password hashes where available. Existing bcrypt accounts can sign in with their existing username and password; their password hash is upgraded to scrypt after successful sign-in. Accounts without a supported hash (or with legacy passwords longer than 72 bytes) need manual account recovery.
 3. In Vercel **Project → Settings → Environment Variables**, set `DATABASE_URL` for Preview and Production to the Supabase PostgreSQL connection string. Keep it server-only as a Secret; never add a `NEXT_PUBLIC_` prefix. Use the Supabase connection pooler URL for Vercel Functions.
 4. Redeploy. The static build does not need database credentials; Vercel Functions need `DATABASE_URL` at runtime.
 

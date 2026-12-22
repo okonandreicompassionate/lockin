@@ -9,7 +9,6 @@ const scryptAsync = promisify(scrypt);
 const SESSION_COOKIE = "lockin_session";
 const SESSION_DAYS = 30;
 const RATE_WINDOW = "15 minutes";
-const RATE_LIMIT = 10;
 let pool;
 
 export function getPool() {
@@ -91,7 +90,7 @@ function cookieValue(req, name) {
   const cookies = String(req.headers.cookie || "").split(";");
   const prefix = name + "=";
   const entry = cookies.find((part) => part.trim().startsWith(prefix));
-  return entry ? decodeURIComponent(entry.trim().slice(prefix.length)) : "";
+  return entry ? entry.trim().slice(prefix.length) : "";
 }
 
 function tokenHash(token) {
@@ -105,6 +104,7 @@ function cookieOptions(maxAge) {
 
 export async function createSession(res, user) {
   const token = randomBytes(32).toString("base64url");
+  await getPool().query("DELETE FROM public.app_sessions WHERE expires_at <= now()");
   await getPool().query(
     `INSERT INTO public.app_sessions (user_id, token_hash, expires_at)
      VALUES ($1, $2, now() + ($3 * interval '1 day'))`,
@@ -151,7 +151,14 @@ function rateBucket(kind, value) {
 
 export async function checkRateLimit(ip, username) {
   const db = getPool();
-  for (const bucket of [rateBucket("ip", ip), rateBucket("username", username)]) {
+  await db.query(
+    "DELETE FROM public.auth_rate_limits WHERE window_started_at < now() - interval '1 day'",
+  );
+  const limits = [
+    { bucket: rateBucket("ip", ip), limit: 30 },
+    { bucket: rateBucket("ip_username", ip + ":" + username), limit: 10 },
+  ];
+  for (const { bucket, limit } of limits) {
     const { rows } = await db.query(
       `INSERT INTO public.auth_rate_limits (bucket, window_started_at, attempts)
        VALUES ($1, now(), 1)
@@ -167,7 +174,7 @@ export async function checkRateLimit(ip, username) {
        RETURNING attempts`,
       [bucket],
     );
-    if (rows[0].attempts > RATE_LIMIT) return false;
+    if (rows[0].attempts > limit) return false;
   }
   return true;
 }
@@ -176,7 +183,7 @@ export async function clearRateLimit(ip, username) {
   const db = getPool();
   await db.query(
     "DELETE FROM public.auth_rate_limits WHERE bucket = ANY($1::text[])",
-    [[rateBucket("ip", ip), rateBucket("username", username)]],
+    [[rateBucket("ip", ip), rateBucket("ip_username", ip + ":" + username)]],
   );
 }
 
@@ -200,6 +207,7 @@ export async function hashPassword(password) {
 export async function verifyPassword(password, user) {
   if (!user.password_hash || !user.password_scheme) return false;
   if (user.password_scheme === "bcrypt") {
+    if (Buffer.byteLength(password, "utf8") > 72) return false;
     const normalized = user.password_hash.replace(/^\$2y\$/, "$2b$");
     try {
       return await bcrypt.compare(password, normalized);
@@ -273,7 +281,7 @@ export function safeSharedItems(items) {
       n: item.n.slice(0, 60),
       note: typeof item.note === "string" ? item.note.slice(0, 300) : "",
       t: item.t,
-      o: Array.isArray(item.o) ? item.o.filter((option) => typeof option === "string").slice(0, 20) : [],
+      o: Array.isArray(item.o) ? item.o.filter((option) => typeof option === "string").slice(0, 20).map((option) => option.slice(0, 80)) : [],
       days: Array.isArray(item.days) ? item.days.filter((day) => Number.isInteger(day) && day >= 0 && day <= 6) : null,
       date: typeof item.date === "string" ? item.date.slice(0, 10) : null,
       done: item.t === "yn" && (item.done === "yes" || item.done === "no") ? item.done : undefined,
